@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<style>
+  body { font-family: sans-serif; max-width: 480px; margin: 60px auto; }
+  input, textarea { width: 100%; padding: 6px; margin: 4px 0 12px; box-sizing: border-box; }
+  button { padding: 8px 16px; }
+  #profile { background: #f5f5f5; padding: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+  <h2>Profilim</h2>
+  <div id="profile"></div>
+
+  <h3>Profilimi Güncelle</h3>
+  <input id="edit-email" placeholder="email">
+  <textarea id="edit-bio" placeholder="bio"></textarea>
+  <button onclick="updateProfile()">Güncelle</button>
+
+<script>
+const MY_ID = {{ my_id }};
+
+async function loadProfile() {
+  const res = await fetch(`/api/users/${MY_ID}`);
+  const data = await res.json();
+  document.getElementById("profile").innerText = JSON.stringify(data, null, 2);
+}
+
+async function updateProfile() {
+  const body = {};
+  const email = document.getElementById("edit-email").value;
+  const bio = document.getElementById("edit-bio").value;
+  if (email) body.email = email;
+  if (bio) body.bio = bio;
+
+  const res = await fetch(`/api/users/${MY_ID}`, {
+    method: "PUT",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(body)
+  });
+  const data = await res.json();
+  document.getElementById("profile").innerText = JSON.stringify(data, null, 2);
+}
+
+loadProfile();
+</script>
+</body>
+</html>
